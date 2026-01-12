@@ -1,0 +1,80 @@
+# API Contracts: Todo App with Authentication
+
+## Authentication Endpoints
+
+### POST /auth/register
+**Description**: Register a new user
+**Request**:
+- Content-Type: application/x-www-form-urlencoded
+- Body: email (string), password (string)
+
+**Response**:
+- 200: { "access_token": string, "token_type": "bearer" }
+- 400: { "detail": "Email already registered" }
+
+### POST /auth/login
+**Description**: Authenticate user and return JWT token
+**Request**:
+- Content-Type: application/x-www-form-urlencoded
+- Body: username (string, email), password (string)
+
+**Response**:
+- 200: { "access_token": string, "token_type": "bearer" }
+- 401: { "detail": "Incorrect email or password" }
+- 400: { "detail": "Inactive user" }
+
+## Task Management Endpoints
+
+### GET /tasks/
+**Description**: Get all tasks for the authenticated user
+**Headers**:
+- Authorization: Bearer {token}
+
+**Response**:
+- 200: Array<Task> (only tasks belonging to the authenticated user)
+- 401: { "detail": "Could not validate credentials" }
+
+### POST /tasks/
+**Description**: Create a new task for the authenticated user
+**Headers**:
+- Authorization: Bearer {token}
+**Body**: { "title": string, "description": string, "is_completed": boolean }
+
+**Response**:
+- 200: Task (with user_id set to authenticated user's id)
+- 401: { "detail": "Could not validate credentials" }
+
+### PATCH /tasks/{task_id}
+**Description**: Update an existing task
+**Headers**:
+- Authorization: Bearer {token}
+**Path Parameter**: task_id (integer)
+**Body**: { "title"?: string, "description"?: string, "is_completed"?: boolean }
+
+**Response**:
+- 200: Task (updated task)
+- 401: { "detail": "Could not validate credentials" }
+- 404: { "detail": "Task not found or not authorized" }
+
+### DELETE /tasks/{task_id}
+**Description**: Delete a task
+**Headers**:
+- Authorization: Bearer {token}
+**Path Parameter**: task_id (integer)
+
+**Response**:
+- 200: { "message": "Task deleted successfully" }
+- 401: { "detail": "Could not validate credentials" }
+- 404: { "detail": "Task not found or not authorized" }
+
+## Task Schema
+
+```
+{
+  "id": integer,
+  "title": string,
+  "description": string,
+  "is_completed": boolean,
+  "user_id": integer
+}
+```
