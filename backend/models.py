@@ -1,17 +1,37 @@
-from sqlmodel import SQLModel, Field
+from pydantic import BaseModel
 from typing import Optional
 
 
-class User(SQLModel, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
-    email: str = Field(unique=True, index=True)
-    hashed_password: str
+class UserBase(BaseModel):
+    email: str
+
+
+class UserCreate(UserBase):
+    password: str
+
+
+class User(UserBase):
+    id: str
     is_active: bool = True
 
 
-class Task(SQLModel, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
+class TaskBase(BaseModel):
     title: str
     description: Optional[str] = None
     is_completed: bool = False
-    user_id: int = Field(foreign_key="user.id")
+
+
+class Task(TaskBase):
+    id: str
+    user_id: str
+
+
+class TaskUpdate(TaskBase):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    is_completed: Optional[bool] = None
